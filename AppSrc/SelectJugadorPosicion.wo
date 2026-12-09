@@ -1,0 +1,192 @@
+﻿
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebButton.pkg
+Use cWebLabel.pkg
+Use cWebDragDropHelper.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Editar posiciones"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to True
+    Set piMaxWidth to 1024
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    Set Main_DD to ojugadorposicion_DD
+    Set Server to ojugadorposicion_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        Object oTituloDisponibles is a cWebLabel
+            Set psCaption to "Posiciones disponibles"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+        End_Object
+
+        Object oTituloAsignadas is a cWebLabel
+            Set psCaption to "Posiciones asignadas"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+        End_Object
+
+        Object oListaDisponibles is a cWebList
+            Set Server to oposicion_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piHeight to 350
+            Set pbDataAware to True
+            Set peDbGridType to gtAllData
+            Set piSortColumn to 0
+
+            Object oDisponibleNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posicion"
+                Set piWidth to 100
+            End_Object
+
+        End_Object
+
+        Object oListaAsignadas is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piHeight to 350
+            Set pbDataAware to True
+            Set peDbGridType to gtAllData
+            Set piSortColumn to 0
+
+            Object oAsignadaNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posicion"
+                Set piWidth to 100
+            End_Object
+
+        End_Object
+
+        Object oAnadir is a cWebButton
+            Set psCaption to "Anadir posicion >>"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+
+           Procedure OnClick
+    Integer iJugador iPosicion iID
+
+    Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugador
+    Get Field_Current_Value of oposicion_DD Field posicion.ID to iPosicion
+
+    If (iJugador > 0 and iPosicion > 0) Begin
+        Clear jugadorposicion
+        Move 2147483647 to jugadorposicion.ID
+        Find LT jugadorposicion by Index.1
+
+        Move 1 to iID
+        If (Found) Begin
+            Move (jugadorposicion.ID + 1) to iID
+        End
+
+        Send Clear of ojugadorposicion_DD
+
+        Set Field_Changed_Value of ojugadorposicion_DD Field jugadorposicion.ID to iID
+        Set Field_Changed_Value of ojugadorposicion_DD Field jugadorposicion.JugadorID to iJugador
+        Set Field_Changed_Value of ojugadorposicion_DD Field jugadorposicion.PosicionID to iPosicion
+
+        Send Request_Save of ojugadorposicion_DD
+        Send RefreshListFromDD of oListaAsignadas
+    End
+End_Procedure
+
+        End_Object
+
+        Object oQuitar is a cWebButton
+            Set psCaption to "<< Quitar posicion"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+
+            Procedure OnClick
+    Boolean bHasRecord
+
+    Get HasRecord of ojugadorposicion_DD to bHasRecord
+
+    If (bHasRecord) Begin
+        Send Request_Delete of ojugadorposicion_DD
+        Send RefreshListFromDD of oListaAsignadas
+    End
+End_Procedure
+
+        End_Object
+
+        Object oVolver is a cWebButton
+            Set psCaption to "Volver"
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+
+            Procedure OnClick
+                Send NavigateClose oSelectJugadorPosicion
+            End_Procedure
+
+        End_Object
+
+    End_Object
+            Object oDragDropPosiciones is a cWebDragDropHelper
+
+        Procedure OnLoad
+            Forward Send OnLoad
+
+            Send RegisterDragSource oListaDisponibles C_WebDragListRow
+            Send RegisterDragSource oListaAsignadas C_WebDragListRow
+
+            Send RegisterDropTarget oListaDisponibles C_WebDropOnControl
+            Send RegisterDropTarget oListaAsignadas C_WebDropOnControl
+        End_Procedure
+
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            tWebListDragData DragData
+            RowID riRegistro
+
+            Get DragData of hoDragSource to DragData
+            Move (DeserializeRowID(DragData.data.sRowID)) to riRegistro
+
+            If (hoDragSource = oListaDisponibles and hoDropTarget = oListaAsignadas) Begin
+                Send FindByRowId of oposicion_DD posicion.File_Number riRegistro
+                Send OnClick of oAnadir
+            End
+
+            If (hoDragSource = oListaAsignadas and hoDropTarget = oListaDisponibles) Begin
+                Send FindByRowId of ojugadorposicion_DD jugadorposicion.File_Number riRegistro
+                Send OnClick of oQuitar
+            End
+
+        End_Procedure
+
+    End_Object
+End_Object

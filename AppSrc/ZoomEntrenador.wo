@@ -7,6 +7,8 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -64,7 +66,7 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 12
             Set piColumnIndex to 0
@@ -83,11 +85,30 @@ Object oZoomEntrenador is a cWebView
 // ToDo: Fill in the from-child parent Select view object name for navigate forward
 //            WebRegisterPath ntNavigateForward oSelectView
 
-            Procedure OnPrompt
+                       Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
-        End_Object 
-    End_Object 
+        End_Object
+
+               Object oDespedir is a cWebButton
+    Set psCaption to "Despedir"
+    Set piColumnSpan to 3
+    Set piColumnIndex to 0
+
+    Procedure OnClick
+        Boolean bHasRecord
+
+        Get HasRecord of oentrenador_DD to bHasRecord
+
+        If (bHasRecord) Begin
+            Send Clear of oequipo_DD
+            Set Field_Changed_Value of oentrenador_DD Field entrenador.EquipoID to 0
+            Send Request_Save of oentrenador_DD
+        End
+    End_Procedure
+               End_Object
+               
+    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 

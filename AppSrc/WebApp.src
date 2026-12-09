@@ -1,6 +1,7 @@
 ﻿Use AllWebUIServerClasses.pkg
 Use cConnection.pkg
 Use cWebMenuItemLoadView.pkg
+Use cWebMenuItem.pkg
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -142,6 +143,17 @@ Object oWebApp is a cWebApp
                     Set psCaption to "lista de ligas"
                     Set psLoadViewOnClick to "oZoomLiga"
                 End_Object
+
+                Object oSelectJugadorPosicionwoItem1 is a cWebMenuItem
+                    Set psCaption to "SelectJugadorPosicion.wo"
+
+                    WebRegisterPath ntNavigateBegin oSelectJugadorPosicion
+
+                    Procedure OnClick
+                        Forward Send OnClick
+                            Send NavigatePath
+                    End_Procedure
+                End_Object
             End_Object  
         End_Object  
         
@@ -195,6 +207,7 @@ Object oWebApp is a cWebApp
     Use ZoomEquipo.wo
     Use SelectLiga.wo
     Use ZoomLiga.wo
+    Use SelectJugadorPosicion.wo
     
 End_Object
 
