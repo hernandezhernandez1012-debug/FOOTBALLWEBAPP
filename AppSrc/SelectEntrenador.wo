@@ -1,14 +1,12 @@
-﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SelectEntrenador.wo
-// Listado de entrenadores
-//
-
-Use cWebView.pkg
+﻿Use cWebView.pkg
 Use cWebList.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
 Use ZoomEntrenador.wo
+Use cWebForm.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -23,19 +21,84 @@ Object oSelectEntrenador is a cWebView
     Set piMaxWidth to 1024
 
     Object oliga_DD is a cligaDataDictionary
-    End_Object 
+    End_Object
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
-    End_Object 
+        Set DDO_Server to oliga_DD
+    End_Object
 
     Object oentrenador_DD is a centrenadorDataDictionary
-        Set DDO_Server To oequipo_DD
-    End_Object 
+        Set DDO_Server to oequipo_DD
 
-    Set Main_DD To oentrenador_DD
-    Set Server  To oentrenador_DD
+        Procedure OnConstrain
+            String sNacionalidad sEquipo sLiga
 
+            WebGet psValue of oFiltroNacionalidad to sNacionalidad
+            WebGet psValue of oFiltroEquipo to sEquipo
+            WebGet psValue of oFiltroLiga to sLiga
+
+            If (sNacionalidad <> "") Begin
+                Constrain entrenador.Nacionalidad eq sNacionalidad
+            End
+
+            If (sEquipo <> "") Begin
+                Constrain entrenador as (equipo.Nombre = sEquipo)
+            End
+
+            If (sLiga <> "") Begin
+                Constrain entrenador as (liga.Nombre = sLiga)
+            End
+        End_Procedure
+    End_Object
+
+    Set Main_DD to oentrenador_DD
+    Set Server to oentrenador_DD
+
+    Object oFiltroNacionalidad is a cWebForm
+        Set psLabel to "Nacionalidad"
+        Set peLabelPosition to lpTop
+        Set piColumnSpan to 4
+        Set piColumnIndex to 0
+    End_Object
+
+    Object oFiltroEquipo is a cWebForm
+        Set psLabel to "Equipo"
+        Set peLabelPosition to lpTop
+        Set piColumnSpan to 4
+        Set piColumnIndex to 4
+    End_Object
+
+    Object oFiltroLiga is a cWebForm
+        Set psLabel to "Liga"
+        Set peLabelPosition to lpTop
+        Set piColumnSpan to 4
+        Set piColumnIndex to 8
+    End_Object
+
+    Object oAplicarFiltros is a cWebButton
+        Set psCaption to "Aplicar filtros"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+
+        Procedure OnClick
+            Send Rebuild_Constraints of oentrenador_DD
+            Send RefreshListFromDD of oList
+        End_Procedure
+    End_Object
+
+    Object oLimpiarFiltros is a cWebButton
+        Set psCaption to "Limpiar filtros"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+
+        Procedure OnClick
+            WebSet psValue of oFiltroNacionalidad to ""
+            WebSet psValue of oFiltroEquipo to ""
+            WebSet psValue of oFiltroLiga to ""
+
+            Send OnClick of oAplicarFiltros
+        End_Procedure
+    End_Object
 
     Object oList is a cWebList
         Set piColumnSpan to 0
@@ -49,31 +112,31 @@ Object oSelectEntrenador is a cWebView
             Entry_Item entrenador.ID
             Set psCaption to "entrenador.ID"
             Set piWidth to 149
-        End_Object 
+        End_Object
 
         Object oentrenadorNombre is a cWebColumn
             Entry_Item entrenador.Nombre
             Set psCaption to "entrenador.Nombre"
             Set piWidth to 896
-        End_Object 
+        End_Object
 
         Object oentrenadorApellido is a cWebColumn
             Entry_Item entrenador.Apellido
             Set psCaption to "entrenador.Apellido"
             Set piWidth to 896
-        End_Object 
+        End_Object
 
         Object oentrenadorNacionalidad is a cWebColumn
             Entry_Item entrenador.Nacionalidad
             Set psCaption to "entrenador.Nacionalidad"
             Set piWidth to 747
-        End_Object 
+        End_Object
 
         Object oequipoID is a cWebColumn
             Entry_Item equipo.ID
             Set psCaption to "entrenador.EquipoID"
             Set piWidth to 149
-        End_Object 
+        End_Object
 
         Object oDetailButton is a cWebColumnButton
             Set psCaption to "btn"
@@ -93,8 +156,7 @@ Object oSelectEntrenador is a cWebView
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move True to NavigateData.bReadOnly
             End_Procedure
-
-        End_Object 
+        End_Object
 
         WebRegisterPath ntNavigateForward oZoomEntrenador
 
@@ -115,17 +177,15 @@ Object oSelectEntrenador is a cWebView
                     Send NavigateClose Self
                     Case Break
 
-                Case Else // must be nfUndefined
+                Case Else
                     Send NavigateForward of oZoomEntrenador Self
-
             Case End
         End_Procedure
 
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
             Move True to NavigateData.bReadOnly
         End_Procedure
-
-    End_Object 
+    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 
@@ -136,8 +196,7 @@ Object oSelectEntrenador is a cWebView
             Procedure OnClick
                 Send Search of oList
             End_Procedure
-
-        End_Object 
+        End_Object
 
         Object oNewButton is a cWebMenuItem
             Set psCSSClass to "WebClearMenuItem"
@@ -152,9 +211,8 @@ Object oSelectEntrenador is a cWebView
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move True to NavigateData.bNewRecord
             End_Procedure
-
-        End_Object 
-    End_Object 
+        End_Object
+    End_Object
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
         WebSet pbRender of oNewButton to True
@@ -162,28 +220,19 @@ Object oSelectEntrenador is a cWebView
 
         Case Begin
             Case (NavigateData.eNavigateType = nfFromParent)
-                // If from parent, this is a constrained drill down
-                // If Row select does main-zoom we don't need this
                 WebSet pbRender of oDetailButton to False
                 Case Break
 
             Case (NavigateData.eNavigateType = nfFromChild)
-                // If from child, this is a probably a parent lookup from a Zoom
                 Case Break
 
             Case (NavigateData.eNavigateType = nfFromMain)
-                // If from main, this is a probably a main-file lookup from a Zoom
                 WebSet pbRender of oDetailButton to False
                 Case Break
 
-            Case Else // must be nfUndefined
-                // This may be the start of a drilldown query or this may be used for some kind of custom query.
-                // If Row select does main-zoom we don't need this
+            Case Else
                 WebSet pbRender of oDetailButton to False
-
         Case End
-
     End_Procedure
 
-
-End_Object 
+End_Object

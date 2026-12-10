@@ -1,0 +1,86 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+
+Object oSubirFiles is a cWebView
+    Set piColumnCount to 12
+    Set psCaption to "Subir archivos PDF"
+    Set piWidth to 700
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        Object oSubirPDF is a cWebFileUploadButton
+            Set piColumnSpan to 12
+            Set psCaption to "Seleccionar archivo PDF"
+            Set psAccept to ".pdf,application/pdf"
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                If (Lowercase(Right(sFileName,4)) <> ".pdf") Begin
+                    Function_Return ""
+                End
+
+                If (Pos("\",sFileName) > 0 or Pos("/",sFileName) > 0 or Pos(":",sFileName) > 0) Begin
+                    Function_Return ""
+                End
+
+                Function_Return ("C:\DataFlex Projects\FutbolWebApp\blanco\" + sFileName)
+            End_Function
+        End_Object
+
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Blanco"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piColumnCount to 12
+            Set piHeight to 200
+
+            Object oUploadBlanco is a cWebFileUploadButton
+                Set piColumnSpan to 12
+                Set psCaption to "Arrastra aqui tu PDF"
+                Set psAccept to ".pdf,application/pdf"
+                Set phoDropZone to oGrupoBlanco
+
+                Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                    If (Lowercase(Right(sFileName,4)) <> ".pdf") Begin
+                        Function_Return ""
+                    End
+
+                    If (Pos("\",sFileName) > 0 or Pos("/",sFileName) > 0 or Pos(":",sFileName) > 0) Begin
+                        Function_Return ""
+                    End
+
+                    Function_Return ("C:\DataFlex Projects\FutbolWebApp\blanco\" + sFileName)
+                End_Function
+            End_Object
+        End_Object
+
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Negro"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piColumnCount to 12
+            Set piHeight to 200
+
+            Object oUploadNegro is a cWebFileUploadButton
+                Set piColumnSpan to 12
+                Set psCaption to "Arrastra aqui tu PDF"
+                Set psAccept to ".pdf,application/pdf"
+                Set phoDropZone to oGrupoNegro
+
+                Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                    If (Lowercase(Right(sFileName,4)) <> ".pdf") Begin
+                        Function_Return ""
+                    End
+
+                    If (Pos("\",sFileName) > 0 or Pos("/",sFileName) > 0 or Pos(":",sFileName) > 0) Begin
+                        Function_Return ""
+                    End
+
+                    Function_Return ("C:\DataFlex Projects\FutbolWebApp\negro\" + sFileName)
+                End_Function
+            End_Object
+        End_Object
+    End_Object
+End_Object
